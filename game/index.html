@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Ccircle cx=%278%27 cy=%278%27 r=%277%27 fill=%27%23ff5a47%27/%3E%3C/svg%3E">
+<title>KITE &amp; CURRENT — Harbor Kart Grand Prix</title>
+<style>
+@font-face{font-family:"Barlow Condensed";src:url("fonts/barlow-condensed-600.woff2") format("woff2");font-weight:600}
+@font-face{font-family:"Barlow Condensed";src:url("fonts/barlow-condensed-700.woff2") format("woff2");font-weight:700}
+@font-face{font-family:"Barlow";src:url("fonts/barlow-500.woff2") format("woff2");font-weight:500}
+@font-face{font-family:"Barlow";src:url("fonts/barlow-700.woff2") format("woff2");font-weight:700}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#0b2e3a;font-family:"Barlow",sans-serif;color:#fff}
+#game-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+body.title-mode .hud{display:none}
+.hud{position:absolute;pointer-events:none;text-shadow:0 2px 10px rgba(4,32,44,.55)}
+.panel{background:linear-gradient(160deg,rgba(6,42,58,.78),rgba(6,42,58,.55));border:1.5px solid rgba(255,255,255,.35);border-radius:14px;backdrop-filter:blur(3px)}
+#hud-position{top:18px;left:20px;padding:6px 18px 8px}
+#hud-position .pos{font-family:"Barlow Condensed";font-weight:700;font-size:64px;line-height:.95;letter-spacing:.5px}
+#hud-position .pos small{font-size:30px;color:#ffd98a}
+#hud-position .lap{font-family:"Barlow Condensed";font-weight:600;font-size:27px;letter-spacing:2px;color:#bfeef5}
+#hud-item{top:18px;left:50%;transform:translateX(-50%);padding:8px 18px 9px;text-align:center;min-width:210px}
+#hud-item .slot{display:flex;align-items:center;gap:12px;justify-content:center}
+#hud-item svg{width:42px;height:42px;flex:none}
+#hud-item .item-name{font-family:"Barlow Condensed";font-weight:700;font-size:30px;letter-spacing:1.5px;line-height:1;text-align:left}
+#hud-item .item-hint{font-size:14px;font-weight:700;letter-spacing:1.6px;color:#ffd98a;text-align:left}
+#hud-sector{top:112px;left:50%;transform:translateX(-50%);font-family:"Barlow Condensed";font-weight:600;font-size:23px;letter-spacing:5px;color:#fff;background:rgba(6,42,58,.45);padding:2px 16px 3px;border-radius:99px}
+#hud-clock{top:18px;right:20px;padding:8px 16px;text-align:right}
+#hud-clock .time{font-family:"Barlow Condensed";font-weight:700;font-size:36px;line-height:1}
+#hud-clock .sub{font-size:16px;font-weight:700;letter-spacing:1.4px;color:#bfeef5}
+#hud-clock .tokens{color:#ffd98a}
+#hud-map{left:20px;bottom:18px;padding:8px}
+#minimap{display:block}
+#hud-standings{left:20px;bottom:238px;padding:8px 14px;font-size:17px;font-weight:700;line-height:1.32;letter-spacing:.4px;display:none}
+#hud-standings .me{color:#ffd98a}
+#hud-speed{right:20px;bottom:18px;padding:8px 18px 10px;text-align:right;min-width:230px}
+#hud-speed .kmh{font-family:"Barlow Condensed";font-weight:700;font-size:54px;line-height:.95}
+#hud-speed .kmh small{font-size:22px;color:#bfeef5;letter-spacing:1px}
+#drift-wrap{margin-top:5px}
+#drift-label{font-size:14px;font-weight:700;letter-spacing:2px;color:#bfeef5;text-align:left}
+#drift-bar{height:12px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden;margin-top:2px}
+#drift-fill{height:100%;width:0%;border-radius:99px;background:#57c8ff}
+#hud-banner{top:24%;left:50%;transform:translate(-50%,-50%);text-align:center;display:none}
+#hud-banner .big{font-family:"Barlow Condensed";font-weight:700;font-size:96px;letter-spacing:3px;line-height:1;color:#fff;-webkit-text-stroke:2px rgba(6,42,58,.35)}
+#hud-banner .small{font-family:"Barlow Condensed";font-weight:600;font-size:34px;letter-spacing:4px;color:#ffd98a}
+#title-screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:34px;background:linear-gradient(180deg,rgba(6,42,58,.12) 40%,rgba(6,42,58,.62));pointer-events:auto}
+#title-screen h1{font-family:"Barlow Condensed";font-weight:700;font-size:88px;letter-spacing:4px;line-height:.95;text-shadow:0 4px 24px rgba(4,32,44,.7)}
+#title-screen h2{font-family:"Barlow Condensed";font-weight:600;font-size:30px;letter-spacing:9px;color:#ffd98a;margin-bottom:16px;text-shadow:0 2px 12px rgba(4,32,44,.8)}
+#kart-choice{display:flex;gap:14px;margin-bottom:16px}
+.kart-card{pointer-events:auto;cursor:pointer;width:196px;padding:12px 16px;text-align:left;color:#fff;font-family:"Barlow";background:linear-gradient(160deg,rgba(6,42,58,.85),rgba(6,42,58,.65));border:2px solid rgba(255,255,255,.35);border-radius:16px}
+.kart-card.selected{border-color:#ffb84d;background:linear-gradient(160deg,rgba(122,62,10,.88),rgba(6,42,58,.75))}
+.kart-card .name{font-family:"Barlow Condensed";font-weight:700;font-size:32px;letter-spacing:2px}
+.kart-card .stats{font-size:15px;font-weight:700;letter-spacing:.6px;color:#bfeef5;line-height:1.5}
+#start-button{pointer-events:auto;cursor:pointer;font-family:"Barlow Condensed";font-weight:700;font-size:36px;letter-spacing:3px;color:#08303f;background:linear-gradient(180deg,#ffd98a,#ffb84d);border:none;border-radius:99px;padding:10px 54px;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+#controls-line{margin-top:14px;font-size:17px;font-weight:700;letter-spacing:1px;color:#eaf7fa;text-shadow:0 2px 8px rgba(4,32,44,.9)}
+#pause-screen,#results-screen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(6,42,58,.55);pointer-events:auto;text-align:center}
+#pause-screen .big,#results-screen .big{font-family:"Barlow Condensed";font-weight:700;font-size:72px;letter-spacing:4px}
+#results-table{font-size:24px;font-weight:700;line-height:1.55;text-align:left;margin:10px 0 18px}
+#results-table .me{color:#ffd98a}
+.menu-button{pointer-events:auto;cursor:pointer;font-family:"Barlow Condensed";font-weight:700;font-size:30px;letter-spacing:2px;color:#08303f;background:linear-gradient(180deg,#ffd98a,#ffb84d);border:none;border-radius:99px;padding:8px 42px}
+</style>
+</head>
+<body class="title-mode">
+<canvas id="game-canvas"></canvas>
+
+<div class="hud panel" id="hud-position"><div class="pos" id="pos-text">5th<small> / 8</small></div><div class="lap" id="lap-text">LAP 1/3</div></div>
+<div class="hud panel" id="hud-item"><div class="slot"><span id="item-icon"></span><span><div class="item-name" id="item-name">NO ITEM</div><div class="item-hint" id="item-hint">GRAB A CRATE</div></span></div></div>
+<div class="hud" id="hud-sector">HARBOR STRAIGHT</div>
+<div class="hud panel" id="hud-clock"><div class="time" id="time-text">0:00.0</div><div class="sub" id="best-text">BEST LAP --:--.-</div><div class="sub tokens" id="token-text">SUN TOKENS 0/24</div></div>
+<div class="hud panel" id="hud-standings"></div>
+<div class="hud panel" id="hud-map"><canvas id="minimap" width="196" height="196"></canvas></div>
+<div class="hud panel" id="hud-speed"><div class="kmh"><span id="speed-text">0</span><small> KM/H</small></div>
+<div id="drift-wrap"><div id="drift-label">DRIFT BOOST</div><div id="drift-bar"><div id="drift-fill"></div></div></div></div>
+<div class="hud" id="hud-banner"><div class="big" id="banner-big">READY</div><div class="small" id="banner-small"></div></div>
+
+<div id="title-screen">
+  <h1>KITE &amp; CURRENT</h1>
+  <h2>HARBOR KART GRAND PRIX</h2>
+  <div id="kart-choice">
+    <button class="kart-card" data-kart="dart"><div class="name">DART</div><div class="stats">SPEED ★★★★<br>GRIP ★★☆☆<br>BOOST ★★★☆</div></button>
+    <button class="kart-card selected" data-kart="gale"><div class="name">GALE</div><div class="stats">SPEED ★★★☆<br>GRIP ★★★☆<br>BOOST ★★★☆</div></button>
+    <button class="kart-card" data-kart="anchor"><div class="name">ANCHOR</div><div class="stats">SPEED ★★☆☆<br>GRIP ★★★★<br>BOOST ★★★★</div></button>
+  </div>
+  <button id="start-button">START RACE</button>
+  <div id="controls-line">8 RACERS · 3 LAPS · 6 ITEMS — WASD DRIVE · SHIFT DRIFT · E ITEM · C CAMERA · R RESET</div>
+</div>
+
+<div id="pause-screen"><div class="big">PAUSED</div><button class="menu-button" id="resume-button">RESUME</button></div>
+<div id="results-screen"><div class="big" id="results-title">FINISH</div><div id="results-table"></div><button class="menu-button" id="again-button">RACE AGAIN</button></div>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
